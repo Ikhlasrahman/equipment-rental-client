@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
+import { ApiCheck } from "@/components/dashboard/ApiCheck";
 
 export const metadata: Metadata = { title: "Dashboard | RentNest" };
 
@@ -24,6 +25,7 @@ export default async function DashboardPage() {
             <dd className="inline capitalize">{user.role}</dd>
           </div>
         </dl>
+        <ApiCheck />
       </div>
     </section>
   );
