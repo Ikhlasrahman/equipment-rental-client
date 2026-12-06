@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Dashboard | RentNest" };
 
 // TEMPORARY dashboard: proves login, sessions and roles work.
 // The real Customer / Owner / Admin dashboards come in Phase 9.
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login?redirect=/dashboard");
-
-  const { user } = session;
+  const user = await requireUser();
 
   return (
     <section className="mx-auto w-full max-w-[1180px] px-6 py-20">
