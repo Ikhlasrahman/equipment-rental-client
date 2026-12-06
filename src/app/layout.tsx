@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Fanwood_Text, Kulim_Park } from "next/font/google";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
 
 // Body font: Kulim Park
@@ -18,7 +20,7 @@ const fanwoodText = Fanwood_Text({
 });
 
 export const metadata: Metadata = {
-  title: "Equipment Rental Platform",
+  title: "RentNest | Equipment Rental Platform",
   description: "Rent construction, photography, event and farm equipment from verified owners.",
 };
 
@@ -28,7 +30,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${kulimPark.variable} ${fanwoodText.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Navbar />
+        <main className="flex flex-1 flex-col">{children}</main>
+        <Footer />
+      </body>
     </html>
   );
 }
