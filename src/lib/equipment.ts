@@ -21,10 +21,14 @@ export type Equipment = {
   image: string;
   terms: string;
   status: EquipmentStatus;
-  owner: { id: string; name: string; email: string };
+  owner: { id: string; name: string; email?: string };
   createdAt: string;
   updatedAt: string;
+  availableNow?: number; // units free today (sent by the public list and details routes)
 };
+
+// One page of results from GET /equipment
+export type EquipmentPage = { items: Equipment[]; total: number; page: number; pages: number };
 
 // What the form sends: everything the owner fills in (the server adds the rest)
 export type EquipmentInput = Pick<
@@ -44,6 +48,12 @@ export type EquipmentInput = Pick<
 >;
 
 export const CATEGORIES = siteConfig.categories;
+
+export const SORT_OPTIONS = [
+  { value: "newest", label: "Recently added" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+];
 
 export const RENTAL_TYPES: { value: RentalType; label: string; unit: string }[] = [
   { value: "daily", label: "Daily", unit: "day" },

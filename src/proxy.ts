@@ -18,5 +18,5 @@ export function proxy(request: NextRequest) {
 
 // Which URLs this proxy runs on
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/equipment/:id", "/payment/:path*"],
 };
