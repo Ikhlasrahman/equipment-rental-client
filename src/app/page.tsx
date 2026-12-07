@@ -1,17 +1,45 @@
-import { Button } from "@/components/ui/button";
+import { Banner } from "@/components/home/Banner";
+import {
+  Categories,
+  FeaturedEquipment,
+  HowItWorks,
+  OwnerCta,
+  PlatformStats,
+  Reviews,
+  WhyChooseUs,
+} from "@/components/home/HomeSections";
+import { siteConfig } from "@/config/site";
+import type { Equipment } from "@/lib/equipment";
+import { publicFetch } from "@/lib/public-api";
 
-export default function HomePage() {
+type Stats = { equipment: number; owners: number; customers: number; rentals: number };
+
+// If the API is down, the landing page still renders (with empty sections) instead of erroring
+async function safe<T>(path: string, fallback: T): Promise<T> {
+  try {
+    return await publicFetch<T>(path);
+  } catch {
+    return fallback;
+  }
+}
+
+export default async function HomePage() {
+  const [featured, categories, stats] = await Promise.all([
+    safe<Equipment[]>("/equipment/featured", []),
+    safe("/equipment/categories", siteConfig.categories.map((name) => ({ name, count: 0 }))),
+    safe<Stats>("/stats", { equipment: 0, owners: 0, customers: 0, rentals: 0 }),
+  ]);
+
   return (
-    <section className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col items-start justify-center gap-6 px-6 py-24">
-      <h1 className="font-display text-6xl leading-tight">
-        Rent the right gear, <em className="text-primary">right now</em>
-      </h1>
-      <p className="max-w-xl text-lg text-muted-foreground">
-        Theme test: Fanwood Text heading, Kulim Park body, Halation colours.
-      </p>
-      <Button size="lg" className="rounded-full px-8">
-        Browse equipment
-      </Button>
-    </section>
+    <>
+      <Banner equipmentCount={stats.equipment} />
+      <FeaturedEquipment items={featured} />
+      <Categories categories={categories} />
+      <HowItWorks />
+      <WhyChooseUs />
+      <PlatformStats stats={stats} />
+      <Reviews />
+      <OwnerCta />
+    </>
   );
 }
