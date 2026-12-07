@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
+import Link from "next/link";
 import { ApiCheck } from "@/components/dashboard/ApiCheck";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Dashboard | RentNest" };
 
@@ -25,6 +27,24 @@ export default async function DashboardPage() {
             <dd className="inline capitalize">{user.role}</dd>
           </div>
         </dl>
+        {/* Quick links for each role. The full dashboards with sidebars come in Phase 9. */}
+        {user.role === "owner" && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild className="rounded-full">
+              <Link href="/dashboard/owner/add-equipment">Add equipment</Link>
+            </Button>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href="/dashboard/owner/my-equipment">My equipment</Link>
+            </Button>
+          </div>
+        )}
+        {user.role === "admin" && (
+          <div className="mt-6">
+            <Button asChild className="rounded-full">
+              <Link href="/dashboard/admin/equipment">Manage equipment</Link>
+            </Button>
+          </div>
+        )}
         <ApiCheck />
       </div>
     </section>
