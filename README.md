@@ -23,10 +23,14 @@
 
 `next` · `react` · `better-auth` · `mongodb` · `@tanstack/react-query` · `framer-motion` · `recharts` · `radix-ui` / shadcn/ui · `lucide-react` · `sonner` · `tailwindcss` · `class-variance-authority` · `cn`
 
-## Admin login (for reviewers)
+## Demo accounts (for reviewers)
 
-- **Email:** _add after creating the admin account_
-- **Password:** _add after creating the admin account_
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin123@gmail.com | 123456Aa |
+| Owner | owner123@gmail.com | 123456Aa |
+
+Register any new account to try the Customer role. Payments run in Stripe **test mode**: use card `4242 4242 4242 4242`, any future date and any CVC.
 
 ## Run locally
 
