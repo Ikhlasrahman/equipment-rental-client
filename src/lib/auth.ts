@@ -2,11 +2,44 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
-import { MongoClient } from "mongodb";
+import { MongoClient, type Db } from "mongodb";
 
-// The same Atlas database the Express server uses
-const client = new MongoClient(process.env.MONGODB_URI as string);
-const db = client.db(process.env.DB_NAME);
+// The same Atlas database the Express server uses.
+//
+// If the very first connection attempt times out, the MongoDB driver closes
+// the client for good, and every later query fails with "Topology is closed".
+// On Vercel one function instance serves many requests, so a single slow
+// start would break login and sign-up until the instance restarts.
+// So we keep the client in a variable and make a fresh one once it closes.
+let current: MongoClient | null = null;
+
+function liveClient(): MongoClient {
+  if (!current) {
+    const fresh = new MongoClient(process.env.MONGODB_URI as string, {
+      serverSelectionTimeoutMS: 10_000, // fail in 10 s instead of 30 s
+    });
+    fresh.on("topologyClosed", () => {
+      if (current === fresh) current = null; // next request reconnects
+    });
+    current = fresh;
+  }
+  return current;
+}
+
+// BetterAuth keeps the `db` and `client` it is given, so we hand it stand-ins
+// (Proxies) that forward every call to whichever client is alive right now.
+function forward<T extends object>(target: () => T): T {
+  return new Proxy({} as T, {
+    get(_, key) {
+      const real = target();
+      const value = Reflect.get(real, key, real);
+      return typeof value === "function" ? value.bind(real) : value;
+    },
+  });
+}
+
+const client = forward(liveClient);
+const db = forward<Db>(() => liveClient().db(process.env.DB_NAME));
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
