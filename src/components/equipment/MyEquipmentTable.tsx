@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { DeleteEquipmentButton } from "@/components/equipment/DeleteEquipmentButton";
+import { ErrorBox, LoadingRows } from "@/components/dashboard/DataState";
 import { EquipmentThumb } from "@/components/equipment/EquipmentThumb";
 import { StatusBadge } from "@/components/equipment/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -17,8 +18,8 @@ export function MyEquipmentTable() {
     queryFn: () => apiFetch<Equipment[]>("/equipment/mine"),
   });
 
-  if (isPending) return <p className="text-muted-foreground">Loading your equipment…</p>;
-  if (error) return <p className="text-destructive">{error.message}</p>;
+  if (isPending) return <LoadingRows />;
+  if (error) return <ErrorBox message={error.message} />;
   if (data.length === 0) {
     return (
       <div className="rounded-3xl bg-white/70 p-10 text-center">
@@ -31,13 +32,14 @@ export function MyEquipmentTable() {
   }
 
   return (
-    <div className="overflow-x-auto rounded-3xl bg-white/80 p-4 shadow-[0_36px_90px_rgba(79,91,219,.10)]">
+    <div className="overflow-x-auto rounded-3xl bg-white p-4 shadow-[0_24px_60px_rgba(79,91,219,.08)] ring-1 ring-primary/10">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Equipment</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Price</TableHead>
+            <TableHead>Available qty</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -46,20 +48,24 @@ export function MyEquipmentTable() {
           {data.map((item) => (
             <TableRow key={item._id}>
               <TableCell>
-                <div className="flex items-center gap-3">
+                <div className="flex w-max items-center gap-3">
                   <EquipmentThumb src={item.image} alt={item.name} />
                   <span className="font-semibold">{item.name}</span>
                 </div>
               </TableCell>
               <TableCell>{item.category}</TableCell>
-              <TableCell>{formatPrice(item.price, item.rentalType)}</TableCell>
+              <TableCell className="whitespace-nowrap">{formatPrice(item.price, item.rentalType)}</TableCell>
+              <TableCell>{item.quantity}</TableCell>
               <TableCell>
                 <StatusBadge status={item.status} />
               </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-2">
                   <Button asChild variant="outline" size="sm" className="rounded-full">
-                    <Link href={`/dashboard/owner/my-equipment/${item._id}/edit`}>Edit</Link>
+                    <Link href={`/equipment/${item._id}`}>View</Link>
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="rounded-full">
+                    <Link href={`/dashboard/owner/my-equipment/${item._id}/edit`}>Update</Link>
                   </Button>
                   <DeleteEquipmentButton id={item._id} name={item.name} />
                 </div>

@@ -70,7 +70,7 @@ export function AdminEquipmentTable() {
       ) : data.length === 0 ? (
         <p className="rounded-3xl bg-white/70 p-10 text-center text-muted-foreground">Nothing here.</p>
       ) : (
-        <div className="overflow-x-auto rounded-3xl bg-white/80 p-4 shadow-[0_36px_90px_rgba(79,91,219,.10)]">
+        <div className="overflow-x-auto rounded-3xl bg-white p-4 shadow-[0_24px_60px_rgba(79,91,219,.08)] ring-1 ring-primary/10">
           <Table>
             <TableHeader>
               <TableRow>
@@ -85,7 +85,7 @@ export function AdminEquipmentTable() {
               {data.map((item) => (
                 <TableRow key={item._id}>
                   <TableCell>
-                    <div className="flex items-center gap-3">
+                    <div className="flex w-max items-center gap-3">
                       <EquipmentThumb src={item.image} alt={item.name} />
                       <div>
                         <p className="font-semibold">{item.name}</p>
@@ -97,7 +97,7 @@ export function AdminEquipmentTable() {
                     <p>{item.owner.name}</p>
                     <p className="text-sm text-muted-foreground">{item.owner.email}</p>
                   </TableCell>
-                  <TableCell>{formatPrice(item.price, item.rentalType)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatPrice(item.price, item.rentalType)}</TableCell>
                   <TableCell>
                     <StatusBadge status={item.status} />
                   </TableCell>
