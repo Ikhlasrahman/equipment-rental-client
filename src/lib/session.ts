@@ -12,10 +12,10 @@ export async function getCurrentUser() {
   return session?.user ?? null;
 }
 
-// Must be logged in, otherwise go to /login
-export async function requireUser() {
+// Must be logged in, otherwise go to /login (and come back to `returnTo` afterwards)
+export async function requireUser(returnTo = "/dashboard") {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?redirect=/dashboard");
+  if (!user) redirect(`/login?redirect=${encodeURIComponent(returnTo)}`);
   return user;
 }
 

@@ -73,3 +73,24 @@ export function formatPrice(price: number, rentalType: RentalType) {
   const unit = RENTAL_TYPES.find((type) => type.value === rentalType)?.unit ?? "day";
   return `৳${price.toLocaleString("en-US")} / ${unit}`;
 }
+
+// Same rule as the server: both dates count, weekly/monthly round UP to whole periods
+export function rentalPeriods(rentalType: RentalType, startDate: string, endDate: string) {
+  const start = new Date(`${startDate}T00:00:00Z`).getTime();
+  const end = new Date(`${endDate}T00:00:00Z`).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+  const days = Math.round((end - start) / 86_400_000) + 1;
+  const periods = rentalType === "weekly" ? Math.ceil(days / 7) : rentalType === "monthly" ? Math.ceil(days / 30) : days;
+  return { days, periods };
+}
+
+export const CONDITION_LABELS = Object.fromEntries(CONDITIONS.map((c) => [c.value, c.label])) as Record<Condition, string>;
+
+// "12 Dec 2026"
+export function formatDate(value: string | Date) {
+  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+export function formatTaka(amount: number) {
+  return `৳${amount.toLocaleString("en-US")}`;
+}
